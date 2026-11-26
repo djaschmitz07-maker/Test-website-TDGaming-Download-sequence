@@ -1,0 +1,16 @@
+{
+  "name": "TD Gaming",
+  "short_name": "TD Gaming",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    {
+      "src": "Image%20folder/TD%20Gaming%20icon/TDGaming%20Icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

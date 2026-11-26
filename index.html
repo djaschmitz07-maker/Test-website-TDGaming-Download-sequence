@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1d4ed8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="TD Gaming">
+    <title>TD Gaming | Browser Arcade & Retro Games</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="Image%20folder/TD%20Gaming%20icon/TDGaming%20Icon.png">
+    <link rel="apple-touch-icon" href="Image%20folder/TD%20Gaming%20icon/TDGaming%20Icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Reset and Base Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary: #1d4ed8;
+            --primary-dark: #1e40af;
+            --primary-light: #eff6ff;
+            --bg-body: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+        }
+
+        /* Sticky Top Navigation Bar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background-color: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            width: 100%;
+        }
+
+        .nav-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: -0.03em;
+        }
+
+        .brand-badge {
+            background: linear-gradient(135deg, var(--primary), #3b82f6);
+            color: #ffffff;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            font-weight: 800;
+            box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.15s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-pill {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Top-Right Install App Button */
+        .install-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: linear-gradient(135deg, var(--primary), #2563eb);
+            color: #ffffff;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(29, 78, 216, 0.28);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .install-btn:hover {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(29, 78, 216, 0.35);
+        }
+
+        .install-btn:active {
+            transform: translateY(0);
+        }
+
+        .install-btn.installed {
+            background: #0f172a;
+            box-shadow: none;
+        }
+
+        /* Install Confirmation Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            max-width: 440px;
+            width: 100%;
+            padding: 24px;
+            box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.25);
+            animation: modalPop 0.18s ease-out;
+        }
+
+        @keyframes modalPop {
+            from {
+                opacity: 0;
+                transform: scale(0.96) translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .modal-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .modal-title-badge {
+            background: var(--primary-light);
+            color: var(--primary);
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close {
+            background: #f1f5f9;
+            border: none;
+            color: var(--text-muted);
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .modal-body {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .benefit-list {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            color: var(--text-main);
+            font-size: 0.86rem;
+        }
+
+        .benefit-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .benefit-check {
+            background: #dbeafe;
+            color: var(--primary);
+            width: 20px;
+            height: 20px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 2px;
+        }
+
+        .modal-cancel-btn {
+            flex: 1;
+            background: #f1f5f9;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .modal-cancel-btn:hover {
+            background: #e2e8f0;
+        }
+
+        .modal-action-btn {
+            flex: 1.6;
+            background: linear-gradient(135deg, var(--primary), #2563eb);
+            color: #ffffff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
+            transition: background 0.15s ease, transform 0.15s ease;
+        }
+
+        .modal-action-btn:hover {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+        }
+
+        /* Status Toast Banner */
+        .status-toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 120;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 0.86rem;
+            font-weight: 500;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            max-width: 340px;
+        }
+
+        .status-toast.show {
+            display: flex;
+            animation: toastSlide 0.2s ease-out;
+        }
+
+        @keyframes toastSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Hero Banner */
+        .hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #1d4ed8 100%);
+            color: #ffffff;
+            padding: 56px 24px 64px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+            background-size: 24px 24px;
+            pointer-events: none;
+        }
+
+        .hero-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #dbeafe;
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 4vw, 2.85rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.15;
+            max-width: 650px;
+        }
+
+        .hero p {
+            color: #cbd5e1;
+            font-size: 1.05rem;
+            max-width: 560px;
+        }
+
+        .hero-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-top: 8px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            width: 100%;
+            max-width: 560px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-value {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            color: #93c5fd;
+        }
+
+        /* Main Content Area */
+        .main-wrapper {
+            max-width: 1100px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 40px 24px 64px;
+            flex: 1;
+        }
+
+        /* Filter & Section Controls */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .section-heading {
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background-color: var(--surface);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .filter-btn:hover {
+            border-color: #cbd5e1;
+            color: var(--text-main);
+        }
+
+        .filter-btn.active {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+        }
+
+        /* Responsive Grid for Game Cards */
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+            gap: 24px;
+            width: 100%;
+        }
+
+        /* Professional Game Card */
+        .game-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            text-decoration: none;
+            color: inherit;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .game-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+            border-color: #bfdbfe;
+        }
+
+        .card-banner {
+            height: 136px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .banner-space {
+            background: radial-gradient(circle at top right, #1e3a8a, #0f172a);
+        }
+
+        .banner-nebula {
+            background: radial-gradient(circle at top right, #2563eb, #1e1b4b);
+        }
+
+        .banner-defender {
+            background: radial-gradient(circle at top right, #0284c7, #0f172a);
+        }
+
+        .banner-cannon {
+            background: radial-gradient(circle at top right, #b45309, #1e293b);
+        }
+
+        .game-icon {
+            font-size: 3rem;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
+            transition: transform 0.2s ease;
+        }
+
+        .game-card:hover .game-icon {
+            transform: scale(1.08);
+        }
+
+        .game-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(4px);
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 999px;
+            letter-spacing: 0.02em;
+        }
+
+        .card-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            gap: 8px;
+        }
+
+        .game-title {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.01em;
+        }
+
+        .game-desc {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            flex: 1;
+        }
+
+        .card-footer {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .play-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--primary);
+            transition: gap 0.15s ease;
+        }
+
+        .game-card:hover .play-cta {
+            gap: 9px;
+        }
+
+        .platform-label {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        /* Footer */
+        .site-footer {
+            background-color: var(--surface);
+            border-top: 1px solid var(--border-color);
+            padding: 28px 24px;
+            margin-top: auto;
+        }
+
+        .footer-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .footer-brand {
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        @media (max-width: 680px) {
+            .nav-links a,
+            .nav-pill {
+                display: none;
+            }
+            .nav-container {
+                padding: 0 16px;
+            }
+            .hero {
+                padding: 40px 20px 48px;
+            }
+            .main-wrapper {
+                padding: 28px 20px 48px;
+            }
+            .game-grid {
+                grid-template-columns: 1fr;
+            }
+            .status-toast {
+                left: 16px;
+                right: 16px;
+                bottom: 16px;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="brand">
+                <span class="brand-badge">TD</span>
+                <span>TD Gaming</span>
+            </a>
+            <div class="nav-links">
+                <a href="#games">Game Library</a>
+                <a href="#about">About</a>
+                <span class="nav-pill">Instant Browser Play</span>
+                <button type="button" class="install-btn" id="installAppBtn" aria-label="Install TD Gaming App">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    <span id="installBtnText">Install App</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Install Info & Confirmation Modal -->
+    <div class="modal-backdrop" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 class="modal-title" id="installModalTitle">
+                    <span class="modal-title-badge">TD</span>
+                    <span id="modalTitleText">Download TD Gaming App?</span>
+                </h2>
+                <button type="button" class="modal-close" id="closeModalBtn" aria-label="Close modal">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <p>Installing <strong>TD Gaming</strong> adds the arcade directly to your device so you can launch it anytime with one click:</p>
+                <div class="benefit-list">
+                    <div class="benefit-item">
+                        <span class="benefit-check">&#10003;</span>
+                        <span><strong>Home Screen &amp; Desktop Icon:</strong> Opens right from your desktop, Start Menu, or phone home screen.</span>
+                    </div>
+                    <div class="benefit-item">
+                        <span class="benefit-check">&#10003;</span>
+                        <span><strong>Full-Screen Arcade Mode:</strong> Runs in its own clean app window without browser tabs or address bars.</span>
+                    </div>
+                    <div class="benefit-item">
+                        <span class="benefit-check">&#10003;</span>
+                        <span><strong>Fast &amp; Lightweight:</strong> Uses almost zero storage space and updates automatically.</span>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="modal-cancel-btn" id="cancelInstallBtn">Cancel</button>
+                    <button type="button" class="modal-action-btn" id="proceedDownloadBtn">Proceed to Download</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Download Status Toast -->
+    <div class="status-toast" id="statusToast" role="status" aria-live="polite"></div>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="hero-container">
+            <span class="hero-eyebrow">Official Arcade Portal</span>
+            <h1>Fast, Action-Packed Browser Games</h1>
+            <p>Jump straight into retro-inspired space shooters, asteroid dodgers, and artillery challenges—no downloads or installs required.</p>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <span class="stat-value">4 Titles</span>
+                    <span class="stat-label">Playable Now</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">100% Free</span>
+                    <span class="stat-label">Browser Hosted</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">Zero Setup</span>
+                    <span class="stat-label">Desktop &amp; Mobile</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Game Catalog -->
+    <main class="main-wrapper" id="games">
+        <div class="toolbar">
+            <h2 class="section-heading">Featured Games</h2>
+            <div class="filter-group" role="group" aria-label="Filter games by category">
+                <button type="button" class="filter-btn active" data-filter="all">All Games (4)</button>
+                <button type="button" class="filter-btn" data-filter="Arcade">Arcade (3)</button>
+                <button type="button" class="filter-btn" data-filter="Original">Original (1)</button>
+            </div>
+        </div>
+
+        <section class="game-grid" id="gameGrid">
+            <!-- Game 1 -->
+            <a href="https://djaschmitz07-maker.github.io/Rocket-Asteroid-Dodger/" target="_blank" rel="noopener noreferrer" class="game-card" data-category="Original">
+                <div class="card-banner banner-space">
+                    <span class="game-badge">Original</span>
+                    <span class="game-icon">🚀</span>
+                </div>
+                <div class="card-body">
+                    <h3 class="game-title">Rocket Asteroid Dodger (Original)</h3>
+                    <p class="game-desc">Pilot your rocket through dense asteroid fields and test your reflexes in the classic original release.</p>
+                    <div class="card-footer">
+                        <span class="play-cta">Play Now &rarr;</span>
+                        <span class="platform-label">WebGL / HTML5</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Game 2 -->
+            <a href="https://djaschmitz07-maker.github.io/Rocket-Asteroid-Dodger2.0/" target="_blank" rel="noopener noreferrer" class="game-card" data-category="Arcade">
+                <div class="card-banner banner-nebula">
+                    <span class="game-badge">Arcade</span>
+                    <span class="game-icon">🚀</span>
+                </div>
+                <div class="card-body">
+                    <h3 class="game-title">Rocket Asteroid Dodger 2.0</h3>
+                    <p class="game-desc">The upgraded sequel featuring faster pacing, refined controls, and heightened space-dodging intensity.</p>
+                    <div class="card-footer">
+                        <span class="play-cta">Play Now &rarr;</span>
+                        <span class="platform-label">WebGL / HTML5</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Game 3 -->
+            <a href="https://djaschmitz07-maker.github.io/Rocket-Galaga/" target="_blank" rel="noopener noreferrer" class="game-card" data-category="Arcade">
+                <div class="card-banner banner-defender">
+                    <span class="game-badge">Arcade</span>
+                    <span class="game-icon" aria-hidden="true">
+                        <svg width="56" height="56" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Twin Wing Laser Tips -->
+                            <rect x="8" y="28" width="4" height="10" rx="2" fill="#ef4444"/>
+                            <rect x="52" y="28" width="4" height="10" rx="2" fill="#ef4444"/>
+                            <!-- Swept Wings -->
+                            <path d="M24 28L8 44V50L24 44V28Z" fill="#2563eb"/>
+                            <path d="M40 28L56 44V50L40 44V28Z" fill="#2563eb"/>
+                            <!-- Main Starfighter Hull -->
+                            <path d="M32 6C26 14 23 26 23 44H41C41 26 38 14 32 6Z" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+                            <!-- Nose Cone Accent -->
+                            <path d="M32 6C29.5 9.5 27.8 14 26.8 18H37.2C36.2 14 34.5 9.5 32 6Z" fill="#ef4444"/>
+                            <!-- Cockpit Canopy -->
+                            <ellipse cx="32" cy="27" rx="3.5" ry="6.5" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+                            <!-- Twin Thruster Flames -->
+                            <path d="M26 44L28 56L30 44H26Z" fill="#f97316"/>
+                            <path d="M34 44L36 56L38 44H34Z" fill="#f97316"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="card-body">
+                    <h3 class="game-title">Galactic Rocket Defender</h3>
+                    <p class="game-desc">Take command of a twin-laser starfighter and defend the galaxy against incoming waves of alien invaders.</p>
+                    <div class="card-footer">
+                        <span class="play-cta">Play Now &rarr;</span>
+                        <span class="platform-label">WebGL / HTML5</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Game 4 -->
+            <a href="https://djaschmitz07-maker.github.io/Cannon-blast/" target="_blank" rel="noopener noreferrer" class="game-card" data-category="Arcade">
+                <div class="card-banner banner-cannon">
+                    <span class="game-badge">Arcade</span>
+                    <span class="game-icon" aria-hidden="true">
+                        <svg width="56" height="56" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Blast Spark / Shot -->
+                            <circle cx="32" cy="7" r="3.5" fill="#f59e0b"/>
+                            <path d="M25 12L22 8M39 12L42 8" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+                            <!-- Upward Cannon Barrel -->
+                            <path d="M26 16H38L40 44H24L26 16Z" fill="#334155" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+                            <!-- Cannon Muzzle Rim -->
+                            <rect x="24" y="14" width="16" height="4.5" rx="2" fill="#475569" stroke="#0f172a" stroke-width="2"/>
+                            <!-- Gold Barrel Band -->
+                            <rect x="25" y="28" width="14" height="4" fill="#eab308"/>
+                            <!-- Cannon Base Carriage -->
+                            <rect x="20" y="42" width="24" height="8" rx="3" fill="#b45309" stroke="#78350f" stroke-width="2"/>
+                            <!-- Left & Right Wheels -->
+                            <circle cx="20" cy="50" r="7.5" fill="#78350f" stroke="#451a03" stroke-width="2.5"/>
+                            <circle cx="20" cy="50" r="2.5" fill="#fbbf24"/>
+                            <circle cx="44" cy="50" r="7.5" fill="#78350f" stroke="#451a03" stroke-width="2.5"/>
+                            <circle cx="44" cy="50" r="2.5" fill="#fbbf24"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="card-body">
+                    <h3 class="game-title">Cannon Blast</h3>
+                    <p class="game-desc">Aim your heavy artillery cannon, time your shots, and blast through targets for a high score.</p>
+                    <div class="card-footer">
+                        <span class="play-cta">Play Now &rarr;</span>
+                        <span class="platform-label">WebGL / HTML5</span>
+                    </div>
+                </div>
+            </a>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer" id="about">
+        <div class="footer-container">
+            <div><span class="footer-brand">TD Gaming</span> &mdash; Curated Browser Arcade Collection</div>
+            <div>Click any title above to launch in a new tab.</div>
+        </div>
+    </footer>
+
+    <script>
+        // Category Filter Logic
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const gameCards = document.querySelectorAll('.game-card');
+
+        filterButtons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                filterButtons.forEach((b) => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const selectedCategory = btn.getAttribute('data-filter');
+
+                gameCards.forEach((card) => {
+                    const cardCategory = card.getAttribute('data-category');
+                    if (selectedCategory === 'all' || cardCategory === selectedCategory) {
+                        card.style.display = 'flex';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // PWA Service Worker Registration (for Offline Hub Support)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {
+                    // Service worker registration skipped if not hosted over HTTPS
+                });
+            });
+        }
+
+        // Direct Install & Download Logic
+        let deferredPrompt = null;
+        let toastTimer = null;
+
+        const installAppBtn = document.getElementById('installAppBtn');
+        const installBtnText = document.getElementById('installBtnText');
+        const installModal = document.getElementById('installModal');
+        const proceedDownloadBtn = document.getElementById('proceedDownloadBtn');
+        const cancelInstallBtn = document.getElementById('cancelInstallBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const statusToast = document.getElementById('statusToast');
+
+        function showToast(message) {
+            statusToast.textContent = message;
+            statusToast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                statusToast.classList.remove('show');
+            }, 4500);
+        }
+
+        // Detect if already running as an installed standalone app
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        if (isStandalone) {
+            installBtnText.textContent = 'App Installed';
+            installAppBtn.classList.add('installed');
+        }
+
+        // Capture native install prompt on Chrome, Edge, Android, Windows & Mac
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtnText.textContent = 'Install App';
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredPrompt = null;
+            installBtnText.textContent = 'App Installed';
+            installAppBtn.classList.add('installed');
+            showToast('TD Gaming has been installed on your device!');
+        });
+
+        // Step 1: Clicking "Install App" opens the explanation & confirmation dialog
+        installAppBtn.addEventListener('click', () => {
+            installModal.classList.add('open');
+        });
+
+        // Direct standalone HTML file download fallback when native PWA prompt isn't exposed
+        function triggerStandaloneAppDownload() {
+            const pageHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([pageHtml], { type: 'text/html;charset=utf-8' });
+            const downloadUrl = URL.createObjectURL(blob);
+            const tempLink = document.createElement('a');
+            tempLink.href = downloadUrl;
+            tempLink.download = 'TD-Gaming-App.html';
+            document.body.appendChild(tempLink);
+            tempLink.click();
+            document.body.removeChild(tempLink);
+            setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+            showToast('Downloading TD-Gaming-App.html to your device...');
+        }
+
+        // Step 2: Clicking "Proceed to Download" immediately starts the install/download
+        proceedDownloadBtn.addEventListener('click', async () => {
+            closeInstallModal();
+
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    deferredPrompt = null;
+                    showToast('Installing TD Gaming...');
+                }
+                return;
+            }
+
+            triggerStandaloneAppDownload();
+        });
+
+        function closeInstallModal() {
+            installModal.classList.remove('open');
+        }
+
+        cancelInstallBtn.addEventListener('click', closeInstallModal);
+        closeModalBtn.addEventListener('click', closeInstallModal);
+        installModal.addEventListener('click', (e) => {
+            if (e.target === installModal) {
+                closeInstallModal();
+            }
+        });
+    </script>
+</body>
+</html>
